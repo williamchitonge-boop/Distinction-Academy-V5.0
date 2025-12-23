@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Distinction Academy</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* --- DESIGN SYSTEM --- */
+        :root {
+            --primary: #0288d1;
+            --primary-light: #e1f5fe;
+            --purple: #7c4dff;
+            --yellow: #ffab00;
+            --surface: #ffffff;
+            --background: #f4f7f6;
+            --text-main: #263238;
+            --text-light: #546e7a;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(0,0,0,0.06);
+            --mtn: #ffcc00;
+            --airtel: #ff0000;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--background); color: var(--text-main); height: 100vh; overflow: hidden; }
+
+        .app-view { display: flex; flex-direction: column; height: 100%; }
+        .hidden { display: none !important; }
+        .scroll-area { flex: 1; overflow-y: auto; padding-bottom: 90px; }
+        
+        /* HEADER */
+        .header {
+            padding: 15px 20px; background: var(--surface); display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03); position: sticky; top: 0; z-index: 50;
+        }
+        .logo-img { height: 40px; width: 40px; object-fit: cover; border-radius: 50%; }
+        
+        /* CARDS & INPUTS */
+        .card { background: var(--surface); border-radius: var(--radius); padding: 20px; margin: 15px 20px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.02); }
+        
+        .btn { border: none; padding: 14px; border-radius: 12px; font-weight: 600; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; transition: 0.2s; }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(2, 136, 209, 0.3); }
+        .btn-purple { background: var(--purple); color: white; box-shadow: 0 4px 10px rgba(124, 77, 255, 0.3); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+
+        .input-box { margin-bottom: 15px; }
+        .input-box label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-light); font-weight: 600; }
+        .input-field { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #e2e8f0; background: var(--surface); color: var(--text-main); font-size: 1rem; }
+
+        /* SLIDER */
+        .hero-slider { height: 200px; margin: 20px; border-radius: var(--radius); overflow: hidden; position: relative; box-shadow: var(--shadow); }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s; display: flex; align-items: flex-end; }
+        .slide.active { opacity: 1; }
+        .slide-overlay { background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); width: 100%; padding: 20px; color: white; }
+        
+        /* MENU GRID */
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 20px; }
+        .menu-item { background: var(--surface); padding: 20px; border-radius: var(--radius); text-align: center; box-shadow: var(--shadow); cursor: pointer; border-bottom: 4px solid transparent; }
+        .menu-item:hover { transform: translateY(-3px); }
+        .menu-item.math { border-color: var(--primary); }
+        .menu-item.bio { border-color: #66bb6a; }
+        .menu-item.chem { border-color: var(--yellow); }
+        .menu-item.phy { border-color: var(--purple); }
+        .menu-item.intro { border-color: #e91e63; background: #fce4ec; }
+        .menu-item i { font-size: 2rem; margin-bottom: 10px; color: var(--text-main); }
+
+        /* LISTS & MEDIA */
+        .media-item { display: flex; gap: 15px; background: var(--surface); padding: 12px; margin: 10px 20px; border-radius: 12px; align-items: center; border-left: 4px solid var(--primary); }
+        .media-icon { width: 45px; height: 45px; background: var(--primary-light); color: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+
+        /* QUIZ CREATOR */
+        .quiz-creator-box { background: #f9f9f9; padding: 15px; border-radius: 10px; border: 1px dashed #ccc; margin-top: 10px; }
+        .quiz-option { padding: 15px; background: #f0f4f8; margin-bottom: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s; border: 2px solid transparent; }
+        .quiz-option.selected { border-color: var(--primary); background: #e1f5fe; }
+
+        /* NAV */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: var(--surface); display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 100; }
+        .nav-link { display: flex; flex-direction: column; align-items: center; color: var(--text-light); font-size: 0.75rem; gap: 4px; cursor: pointer; width: 20%; }
+        .nav-link.active { color: var(--primary); font-weight: 700; }
+        .nav-link.active i { color: var(--primary); fill: bold; }
+
+        /* MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; display: flex; align-items: flex-end; }
+        .modal-card { background: var(--surface); width: 100%; border-top-left-radius: 25px; border-top-right-radius: 25px; padding: 30px; animation: slideUp 0.3s; max-height: 90vh; overflow-y: auto; }
+        @keyframes slideUp { from {transform: translateY(100%);} to {transform: translateY(0);} }
+        .pay-row { display: flex; align-items: center; justify-content: space-between; padding: 15px; border-radius: 12px; margin-bottom: 10px; color: white; }
+        .pay-mtn { background: var(--mtn); color: black; }
+        .pay-airtel { background: var(--airtel); }
+    </style>
+</head>
+<body>
+
+    <!-- ================= AUTH SCREEN ================= -->
+    <div id="screen-auth" class="app-view">
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; padding:30px; text-align:center;">
+            
+            <img src="1000096919.jpg" id="auth-logo" onerror="this.src='https://ui-avatars.com/api/?name=DA&background=0288d1&color=fff&size=128'" style="width:100px; height:100px; border-radius:50%; margin: 0 auto 20px; object-fit:cover; box-shadow: var(--shadow);">
+            
+            <h1 style="margin:10px 0; color: var(--primary);">Distinction Academy</h1>
+            <p style="color:var(--text-light);">Excellence in Education</p>
+
+            <!-- Login -->
+            <div id="form-login" style="margin-top: 40px;">
+                <div class="input-box" style="text-align:left;">
+                    <label>Username</label>
+                    <input type="text" id="login-user" class="input-field" placeholder="admin or student">
+                </div>
+                <div class="input-box" style="text-align:left;">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" class="input-field" placeholder="••••••">
+                </div>
+                <button class="btn btn-primary" onclick="Auth.login()">Log In</button>
+                <p style="margin-top:20px;">
+                    <a href="#" style="color:var(--purple); font-weight:600;" onclick="UI.toggleAuth()">Create Account</a>
+                </p>
+            </div>
+
+            <!-- Register -->
+            <div id="form-register" class="hidden" style="margin-top: 40px;">
+                <div class="input-box" style="text-align:left;">
+                    <label>Username</label>
+                    <input type="text" id="reg-user" class="input-field">
+                </div>
+                <div class="input-box" style="text-align:left;">
+                    <label>Grade Level</label>
+                    <select id="reg-grade" class="input-field">
+                        <option value="f1">Form 1</option>
+                        <option value="f2">Form 2</option>
+                        <option value="g10">Grade 10</option>
+                        <option value="g11">Grade 11</option>
+                        <option value="g12">Grade 12</option>
+                    </select>
+                </div>
+                <div class="input-box" style="text-align:left;">
+                    <label>Password</label>
+                    <input type="password" id="reg-pass" class="input-field">
+                </div>
+                <button class="btn btn-purple" onclick="Auth.register()">Register</button>
+                <p style="margin-top:20px;">
+                    <a href="#" style="color:var(--text-light);" onclick="UI.toggleAuth()">Back to Login</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP ================= -->
+    <div id="screen-app" class="app-view hidden">
+        <div class="header">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <img src="1000096919.jpg" id="header-logo" onerror="this.src='https://ui-avatars.com/api/?name=DA&background=0288d1&color=fff'" class="logo-img">
+                <h2 style="margin:0; font-size:1.2rem; color:var(--text-main);" id="header-title">Home</h2>
+            </div>
+            <div onclick="Auth.logout()" style="color:var(--purple); font-weight:600; font-size:0.9rem; cursor:pointer;">Logout</div>
+        </div>
+
+        <div id="main-content" class="scroll-area"></div>
+        <div class="bottom-nav" id="nav-bar"></div>
+    </div>
+
+    <!-- ================= PAYMENT MODAL ================= -->
+    <div id="modal-payment" class="modal-overlay hidden" onclick="if(event.target === this) this.classList.add('hidden')">
+        <div class="modal-card">
+            <h3 style="color:var(--purple); margin-top:0;">Premium Access <i class="ph ph-crown"></i></h3>
+            <p style="color:var(--text-light); font-size:0.9rem; margin-bottom: 20px;">Payment Details:</p>
+            
+            <div class="pay-row pay-mtn">
+                <div>
+                    <span style="font-weight:900; font-size:0.8rem; padding:5px 10px; background:rgba(255,255,255,0.3); border-radius:5px;">MTN</span>
+                    <div style="font-size:1.2rem; font-weight:800; margin-top:5px;">0760 225 343</div>
+                </div>
+                <i class="ph ph-copy" style="font-size:1.5rem; cursor:pointer;"></i>
+            </div>
+
+            <div class="pay-row pay-airtel">
+                <div>
+                    <span style="font-weight:900; font-size:0.8rem; padding:5px 10px; background:rgba(255,255,255,0.3); border-radius:5px;">AIRTEL / ZANACO</span>
+                    <div style="font-size:1.2rem; font-weight:800; margin-top:5px;">0973 507 818</div>
+                </div>
+                <i class="ph ph-copy" style="font-size:1.5rem; cursor:pointer;"></i>
+            </div>
+
+            <button class="btn btn-purple" onclick="alert('Sent!'); document.getElementById('modal-payment').classList.add('hidden');">I Have Paid</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STORE ---
+        const DB = {
+            users: JSON.parse(localStorage.getItem('da_users')) || [{ name: 'admin', pass: '123', role: 'admin' }],
+            content: JSON.parse(localStorage.getItem('da_content')) || [],
+            quizzes: JSON.parse(localStorage.getItem('da_quizzes')) || [],
+            introVideo: localStorage.getItem('da_intro') || null,
+            logo: localStorage.getItem('da_logo') || null,
+            currentUser: JSON.parse(localStorage.getItem('da_session')) || null,
+
+            save: () => {
+                localStorage.setItem('da_users', JSON.stringify(DB.users));
+                localStorage.setItem('da_content', JSON.stringify(DB.content));
+                localStorage.setItem('da_quizzes', JSON.stringify(DB.quizzes));
+            },
+            saveSession: (u) => localStorage.setItem('da_session', JSON.stringify(u)),
+            clearSession: () => localStorage.removeItem('da_session'),
+            saveIntro: (url) => { DB.introVideo = url; localStorage.setItem('da_intro', url); },
+            saveLogo: (url) => { DB.logo = url; localStorage.setItem('da_logo', url); UI.updateLogos(); }
+        };
+
+        const STATE = { slideInterval: null, quizBuilder: { questions: [] }, activeQuiz: null };
+
+        // --- AUTH ---
+        const Auth = {
+            check: () => {
+                if(DB.currentUser) {
+                    document.getElementById('screen-auth').classList.add('hidden');
+                    document.getElementById('screen-app').classList.remove('hidden');
+                    Router.init(DB.currentUser.role);
+                }
+            },
+            login: () => {
+                const u = document.getElementById('login-user').value.toLowerCase();
+                const p = document.getElementById('login-pass').value;
+                const user = DB.users.find(x => x.name.toLowerCase() === u && x.pass === p);
+                if (user) {
+                    DB.currentUser = user;
+                    DB.saveSession(user);
+                    Auth.check();
+                } else alert('Invalid Credentials. Default: admin / 123');
+            },
+            register: () => {
+                const u = document.getElementById('reg-user').value;
+                const p = document.getElementById('reg-pass').value;
+                const g = document.getElementById('reg-grade').value;
+                if(u && p) {
+                    DB.users.push({ name: u, pass: p, role: 'student', grade: g });
+                    DB.save();
+                    alert('Registered! Please login.');
+                    UI.toggleAuth();
+                }
+            },
+            logout: () => { DB.clearSession(); location.reload(); }
+        };
+
+        // --- ROUTER ---
+        const Router = {
+            init: (role) => {
+                const nav = document.getElementById('nav-bar');
+                if (role === 'admin') {
+                    nav.innerHTML = `
+                        <div class="nav-link active" onclick="Router.go('admin-home', this)"><i class="ph ph-house"></i><span>Home</span></div>
+                        <div class="nav-link" onclick="Router.go('admin-upload', this)"><i class="ph ph-upload-simple"></i><span>Upload</span></div>
+                    `;
+                    Router.go('admin-home');
+                } else {
+                    nav.innerHTML = `
+                        <div class="nav-link active" onclick="Router.go('home', this)"><i class="ph ph-house"></i><span>Home</span></div>
+                        <div class="nav-link" onclick="Router.go('subjects', this, 'book')"><i class="ph ph-book-open"></i><span>Books</span></div>
+                        <div class="nav-link" onclick="Router.go('video-hub', this)"><i class="ph ph-play-circle"></i><span>Video</span></div>
+                        <div class="nav-link" onclick="Router.go('subjects', this, 'test')"><i class="ph ph-pencil-simple"></i><span>Tests</span></div>
+                        <div class="nav-link" onclick="Router.go('profile', this)"><i class="ph ph-user-circle"></i><span>Profile</span></div>
+                    `;
+                    Router.go('home');
+                }
+            },
+            go: (view, el, type = null) => {
+                if(el) { document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active')); el.classList.add('active'); }
+                const container = document.getElementById('main-content');
+                document.getElementById('header-title').innerText = view === 'home' ? 'Home' : view.toUpperCase().replace('-', ' ');
+                if(STATE.slideInterval) clearInterval(STATE.slideInterval);
+
+                if(view === 'home') {
+                    container.innerHTML = `
+                        <div class="hero-slider" id="hero">
+                            <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800');"><div class="slide-overlay"><div style="font-style:italic;">"Excellence is not an act, but a habit."</div></div></div>
+                            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800');"><div class="slide-overlay"><div style="font-style:italic;">"Education is the most powerful weapon."</div></div></div>
+                            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=800');"><div class="slide-overlay"><div style="font-style:italic;">"Your future is created by what you do today."</div></div></div>
+                        </div>
+                        <div class="card" style="background: linear-gradient(135deg, var(--primary), #0277bd); color: white;">
+                            <h3>Welcome, ${DB.currentUser.name}</h3>
+                            <p>Let's study!</p>
+                        </div>
+                        <div class="grid-menu">
+                            <div class="menu-item intro" onclick="Router.go('intro-view')"><i class="ph ph-info" style="color:#e91e63;"></i><h4>App Guide</h4></div>
+                            <div class="menu-item math" onclick="Router.viewContent('Math', 'book')"><i class="ph ph-function" style="color:var(--primary);"></i><h4>Math</h4></div>
+                            <div class="menu-item bio" onclick="Router.viewContent('Biology', 'book')"><i class="ph ph-dna" style="color:#66bb6a;"></i><h4>Biology</h4></div>
+                            <div class="menu-item chem" onclick="Router.viewContent('Chemistry', 'book')"><i class="ph ph-flask" style="color:var(--yellow);"></i><h4>Chemistry</h4></div>
+                            <div class="menu-item phy" onclick="Router.viewContent('Physics', 'book')"><i class="ph ph-atom" style="color:var(--purple);"></i><h4>Physics</h4></div>
+                            <div class="menu-item" onclick="Router.go('founder')"><i class="ph ph-student"></i><h4>About Founder</h4></div>
+                        </div>
+                    `;
+                    UI.startSlider();
+                }
+                else if (view === 'intro-view') {
+                    const videoSrc = DB.introVideo || '';
+                    container.innerHTML = `
+                        <div class="card">
+                            <h3>Welcome to Distinction Academy</h3>
+                            <p>Watch this video to understand how to use the app, features, and premium payments.</p>
+                            ${videoSrc ? `<video controls src="${videoSrc}" style="width:100%; border-radius:10px; margin-top:10px;"></video>` : `<div style="padding:40px; background:#eee; text-align:center;">Admin has not uploaded the Intro Video yet.</div>`}
+                        </div>
+                    `;
+                }
+                else if (view === 'video-hub') {
+                    const videoSrc = DB.introVideo || '';
+                    container.innerHTML = `
+                        <div class="card" style="background:#e3f2fd; border:1px solid #bbdefb;">
+                            <h4><i class="ph ph-info"></i> App Guide</h4>
+                            <p style="font-size:0.9rem;">How to use the app & premium features.</p>
+                            ${videoSrc ? `<video controls src="${videoSrc}" style="width:100%; border-radius:10px; margin-top:10px;"></video>` : `<div style="padding:20px; background:rgba(255,255,255,0.5); text-align:center; font-size:0.8rem;">No intro video available.</div>`}
+                        </div>
+                        <div style="padding:0 20px;"><h4>Browse Subject Videos</h4></div>
+                        <div class="grid-menu">
+                            <div class="menu-item math" onclick="Router.viewContent('Math', 'video')"><i class="ph ph-function"></i><h4>Math</h4></div>
+                            <div class="menu-item bio" onclick="Router.viewContent('Biology', 'video')"><i class="ph ph-dna"></i><h4>Biology</h4></div>
+                            <div class="menu-item chem" onclick="Router.viewContent('Chemistry', 'video')"><i class="ph ph-flask"></i><h4>Chem</h4></div>
+                            <div class="menu-item phy" onclick="Router.viewContent('Physics', 'video')"><i class="ph ph-atom"></i><h4>Physics</h4></div>
+                            <div class="menu-item" onclick="Router.viewContent('Pure Mathematics', 'video')"><i class="ph ph-calculator"></i><h4>Pure Mathematics</h4></div>
+                            <div class="menu-item" onclick="Router.viewContent('English', 'video')"><i class="ph ph-translate"></i><h4>English</h4></div>
+                        </div>
+                    `;
+                }
+                else if (view === 'founder') {
+                    container.innerHTML = `
+                        <div class="card" style="text-align:center;">
+                            <img src="https://ui-avatars.com/api/?name=MC&size=128" style="width:120px; border-radius:50%; margin-bottom:15px; border:4px solid var(--primary);">
+                            <h2>Mumba Chitonge</h2>
+                            <p style="color:var(--primary); font-weight:bold;">Medical Student - Copperbelt University</p>
+                            <p>Founder of Distinction Academy.</p>
+                        </div>
+                    `;
+                }
+                else if (view === 'subjects') {
+                    document.getElementById('header-title').innerText = 'Select Subject';
+                    container.innerHTML = `
+                        <div style="padding:20px;">
+                            <p>Choose subject for ${type}.</p>
+                            <div class="grid-menu">
+                                <div class="menu-item math" onclick="Router.viewContent('Math', '${type}')"><i class="ph ph-function"></i><h4>Mathematics</h4></div>
+                                <div class="menu-item bio" onclick="Router.viewContent('Biology', '${type}')"><i class="ph ph-dna"></i><h4>Biology</h4></div>
+                                <div class="menu-item chem" onclick="Router.viewContent('Chemistry', '${type}')"><i class="ph ph-flask"></i><h4>Chemistry</h4></div>
+                                <div class="menu-item phy" onclick="Router.viewContent('Physics', '${type}')"><i class="ph ph-atom"></i><h4>Physics</h4></div>
+                                <div class="menu-item" onclick="Router.viewContent('Pure Mathematics', '${type}')"><i class="ph ph-calculator"></i><h4>Pure Mathematics</h4></div>
+                                <div class="menu-item" onclick="Router.viewContent('English', '${type}')"><i class="ph ph-translate"></i><h4>English</h4></div>
+                            </div>
+                        </div>
+                    `;
+                }
+                else if (view === 'admin-home') {
+                    container.innerHTML = `
+                        <div class="card">
+                            <h3>Branding</h3>
+                            <p>Upload App Logo</p>
+                            <input type="file" id="logo-upload" onchange="Admin.uploadLogo(this)">
+                        </div>
+                        <div class="card">
+                            <h3>Intro Video</h3>
+                            <p>Upload App Guide Video (Shown in Video Tab)</p>
+                            <input type="file" id="intro-upload" onchange="Admin.uploadIntro(this)">
+                        </div>
+                    `;
+                }
+                else if (view === 'admin-upload') {
+                    // QUIZ CREATOR TOGGLE
+                    container.innerHTML = `
+                        <div class="card">
+                            <h3>Create Content</h3>
+                            <div class="input-box"><label>Type</label><select id="up-type" class="input-field" onchange="Admin.toggleQuizForm()"><option value="book">Book (PDF)</option><option value="video">Video</option><option value="quiz">Interactive Quiz</option></select></div>
+                            <div class="input-box"><label>Subject</label><select id="up-sub" class="input-field"><option value="Math">Math</option><option value="Biology">Biology</option><option value="Physics">Physics</option><option value="Chemistry">Chemistry</option><option value="Pure Mathematics">Pure Mathematics</option><option value="English">English</option></select></div>
+                            <div class="input-box"><label>Title</label><input id="up-title" class="input-field" placeholder="e.g. Algebra Quiz 1"></div>
+                            
+                            <!-- FILE UPLOAD (Hidden for Quiz) -->
+                            <div id="file-section" class="input-box"><label>File</label><input type="file" id="up-file" class="input-field"></div>
+                            
+                            <!-- QUIZ CREATOR (Hidden initially) -->
+                            <div id="quiz-section" class="hidden">
+                                <h4>Add Questions</h4>
+                                <div class="input-box"><input id="q-text" class="input-field" placeholder="Question Text"></div>
+                                <div class="input-box"><input id="opt-0" class="input-field" placeholder="Option A"></div>
+                                <div class="input-box"><input id="opt-1" class="input-field" placeholder="Option B"></div>
+                                <div class="input-box"><input id="opt-2" class="input-field" placeholder="Option C"></div>
+                                <div class="input-box"><input id="opt-3" class="input-field" placeholder="Option D"></div>
+                                <div class="input-box"><label>Correct Answer Index (0-3)</label><input type="number" id="correct-idx" class="input-field" min="0" max="3"></div>
+                                <button class="btn btn-outline" onclick="Admin.addQuestion()">Add Question to Quiz</button>
+                                <p id="q-count">Questions added: 0</p>
+                            </div>
+
+                            <button class="btn btn-primary" onclick="Admin.publish()" style="margin-top:20px;">Publish</button>
+                        </div>
+                    `;
+                }
+                else if (view === 'profile') {
+                    container.innerHTML = `<div class="card" style="text-align:center;"><i class="ph ph-crown" style="font-size:3rem; color:var(--purple);"></i><h2>Premium</h2><button class="btn btn-purple" onclick="document.getElementById('modal-payment').classList.remove('hidden')">Upgrade</button></div><div class="card"><p>User: ${DB.currentUser.name}</p><p>Grade: ${DB.currentUser.grade}</p></div>`;
+                }
+            },
+            viewContent: (subject, type) => {
+                const container = document.getElementById('main-content');
+                document.getElementById('header-title').innerText = `${subject} ${type}`;
+                const backBtn = `<button onclick="Router.go('subjects', null, '${type}')" style="background:none; border:none; padding:10px 20px; font-weight:bold; color:var(--text-light);">Back</button>`;
+                
+                let itemsHtml = '';
+                if(type === 'test') {
+                    const quizzes = DB.quizzes.filter(q => q.subject === subject);
+                    itemsHtml = quizzes.length ? quizzes.map(q => `
+                        <div class="media-item">
+                            <div class="media-icon"><i class="ph ph-pencil-simple"></i></div>
+                            <div style="flex:1;"><h4>${q.title}</h4><p style="font-size:0.8rem;">${q.questions.length} Questions</p></div>
+                            <button onclick="Quiz.play(${q.id})" class="btn-outline" style="padding:5px 15px; border-radius:20px; font-size:0.8rem;">Start</button>
+                        </div>
+                    `).join('') : '<p style="text-align:center;">No tests uploaded.</p>';
+                    // Removed AI Button here
+                } else {
+                    const items = DB.content.filter(c => c.subject === subject && c.type === type);
+                    itemsHtml = items.length ? items.map(i => `
+                        <div class="media-item">
+                            <div class="media-icon"><i class="ph ${type==='video'?'ph-play':'ph-file-pdf'}"></i></div>
+                            <div style="flex:1;"><h4>${i.title}</h4></div>
+                            <button onclick="alert('Opening...')" class="btn-outline" style="padding:5px 15px; border-radius:20px; font-size:0.8rem;">View</button>
+                        </div>
+                    `).join('') : '<p style="text-align:center;">No content yet.</p>';
+                }
+                container.innerHTML = backBtn + itemsHtml;
+            },
+            viewQuizPlay: (quiz) => {
+                const container = document.getElementById('main-content');
+                let html = `<div style="padding:20px;"><h3>${quiz.title}</h3>`;
+                quiz.questions.forEach((q, i) => {
+                    html += `<div class="card"><p><strong>${i+1}. ${q.text}</strong></p>
+                    ${q.opts.map((o, oi) => `<div class="quiz-option" onclick="Quiz.select(this, ${i}, ${oi})">${o}</div>`).join('')}
+                    </div>`;
+                });
+                html += `<button class="btn btn-primary" onclick="Quiz.submit()">Submit</button></div>`;
+                container.innerHTML = html;
+                STATE.activeQuiz = { questions: quiz.questions, answers: {}, correct: quiz.questions.map(q => parseInt(q.ans)) };
+            }
+        };
+
+        // --- QUIZ & ADMIN LOGIC ---
+        const Admin = {
+            toggleQuizForm: () => {
+                const type = document.getElementById('up-type').value;
+                if(type === 'quiz') {
+                    document.getElementById('file-section').classList.add('hidden');
+                    document.getElementById('quiz-section').classList.remove('hidden');
+                } else {
+                    document.getElementById('file-section').classList.remove('hidden');
+                    document.getElementById('quiz-section').classList.add('hidden');
+                }
+            },
+            addQuestion: () => {
+                const txt = document.getElementById('q-text').value;
+                const opts = [
+                    document.getElementById('opt-0').value,
+                    document.getElementById('opt-1').value,
+                    document.getElementById('opt-2').value,
+                    document.getElementById('opt-3').value
+                ];
+                const ans = document.getElementById('correct-idx').value;
+                if(txt && opts[0] && ans) {
+                    STATE.quizBuilder.questions.push({ text: txt, opts, ans });
+                    document.getElementById('q-count').innerText = `Questions added: ${STATE.quizBuilder.questions.length}`;
+                    alert('Question Added!');
+                    document.getElementById('q-text').value = ''; 
+                }
+            },
+            publish: () => {
+                const title = document.getElementById('up-title').value;
+                const type = document.getElementById('up-type').value;
+                const sub = document.getElementById('up-sub').value;
+
+                if(type === 'quiz') {
+                    if(STATE.quizBuilder.questions.length > 0 && title) {
+                        DB.quizzes.push({ id: Date.now(), title, subject: sub, questions: STATE.quizBuilder.questions });
+                        DB.save();
+                        alert('Quiz Published!');
+                        STATE.quizBuilder.questions = [];
+                    } else alert('Add questions first.');
+                } else {
+                    const file = document.getElementById('up-file').files[0];
+                    if(title && file) {
+                        const url = URL.createObjectURL(file);
+                        DB.content.push({ id: Date.now(), title, type, subject: sub, url });
+                        DB.save();
+                        alert('File Uploaded!');
+                    } else alert('Missing info');
+                }
+            },
+            uploadLogo: (input) => {
+                const reader = new FileReader();
+                reader.onload = (e) => DB.saveLogo(e.target.result);
+                reader.readAsDataURL(input.files[0]);
+            },
+            uploadIntro: (input) => {
+                const url = URL.createObjectURL(input.files[0]);
+                DB.saveIntro(url);
+                alert('Intro Video Updated!');
+            }
+        };
+
+        const Quiz = {
+            play: (id) => {
+                const quiz = DB.quizzes.find(q => q.id === id);
+                Router.viewQuizPlay(quiz);
+            },
+            select: (el, qIdx, oIdx) => {
+                const p = el.parentElement;
+                p.querySelectorAll('.quiz-option').forEach(d => d.classList.remove('selected'));
+                el.classList.add('selected');
+                STATE.activeQuiz.answers[qIdx] = oIdx;
+            },
+            submit: () => {
+                let score = 0;
+                const total = STATE.activeQuiz.questions.length;
+                STATE.activeQuiz.questions.forEach((q, i) => {
+                    if(STATE.activeQuiz.answers[i] === parseInt(q.ans)) score++;
+                });
+                const pct = Math.round((score/total)*100);
+                document.getElementById('main-content').innerHTML = `
+                    <div class="card" style="text-align:center; margin-top:50px;">
+                        <h1>${pct}%</h1>
+                        <p>You got ${score} out of ${total}</p>
+                        <button class="btn btn-primary" onclick="Router.go('home')">Done</button>
+                    </div>
+                `;
+            }
+        };
+
+        const UI = {
+            toggleAuth: () => { document.getElementById('form-login').classList.toggle('hidden'); document.getElementById('form-register').classList.toggle('hidden'); },
+            startSlider: () => {
+                let idx = 0; const slides = document.querySelectorAll('.slide');
+                if(!slides.length) return;
+                STATE.slideInterval = setInterval(() => {
+                    slides[idx].classList.remove('active');
+                    idx = (idx + 1) % slides.length;
+                    slides[idx].classList.add('active');
+                }, 5000);
+            },
+            updateLogos: () => {
+                // Set default if not set
+                const defaultLogo = '1000096919.jpg';
+                const logoSrc = DB.logo || defaultLogo;
+                document.getElementById('auth-logo').src = logoSrc;
+                document.getElementById('header-logo').src = logoSrc;
+            }
+        };
+
+        // INIT
+        UI.updateLogos();
+        Auth.check();
+
+    </script>
+</body>
+</html>
+
+
